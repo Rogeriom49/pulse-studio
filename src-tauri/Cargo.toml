@@ -1,0 +1,26 @@
+[package]
+name = "pulse"
+version = "0.1.0"
+description = "Pulse — Plataforma desktop moderna e humanizada para testes de APIs, saúde de aplicações, segurança e testes de estresse"
+authors = ["Pulse Team"]
+license = "MIT"
+edition = "2021"
+
+[lib]
+name = "pulse_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "native-tls", "gzip", "brotli", "deflate", "cookies"] }
+chrono = { version = "0.4", features = ["serde"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+base64 = "0.22"
+url = "2"
+futures = "0.3"

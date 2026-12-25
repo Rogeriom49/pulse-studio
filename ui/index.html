@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pulse — Testes de APIs, Aplicações, Segurança e Estresse</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M4 17H10.5L13.8 8.5L18.2 23.5L21.4 14L23.5 17H28" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Pulse</span>
+          <span class="brand-sub">Estúdio de Testes</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Navegação principal">
+        <button class="nav-item active" data-view="api">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Testar API</span>
+        </button>
+        <button class="nav-item" data-view="websocket">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M7 16l-4-4 4-4M17 8l4 4-4 4M14 4l-4 16" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>WebSocket</span>
+          <span id="ws-connected-pill" class="nav-badge hidden" style="background:var(--success);">Live</span>
+        </button>
+        <button class="nav-item" data-view="stress">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 12h4l3-8 4 16 3-8h4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Teste de Estresse</span>
+          <span id="stress-running-pill" class="nav-badge hidden">Ativo</span>
+        </button>
+        <button class="nav-item" data-view="health">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 21s-7-4.5-9-9.5C1.5 7.5 4.2 4 8 4c2.1 0 3.5 1.1 4 2.3C12.5 5.1 13.9 4 16 4c3.8 0 6.5 3.5 5 7.5-2 5-9 9.5-9 9.5z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Saúde de Apps</span>
+        </button>
+        <button class="nav-item" data-view="security">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l7 3v6c0 4.5-3 7.8-7 9-4-1.2-7-4.5-7-9V6l7-3z" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 12l1.8 1.8 3.5-3.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Segurança</span>
+        </button>
+        <button class="nav-item" data-view="environments">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 0 0 18M12 3a14.5 14.5 0 0 1 0 18"/></svg>
+          <span>Ambientes</span>
+        </button>
+        <button class="nav-item" data-view="history">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Histórico</span>
+          <span id="history-count-badge" class="nav-count">0</span>
+        </button>
+        <button class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Configurações</span>
+        </button>
+        <button class="nav-item" data-view="about">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Sobre</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-divider"></div>
+
+      <div class="collections-header">
+        <span>Coleções Salvas</span>
+        <div class="collections-header-actions">
+          <button id="btn-open-import" class="icon-btn" title="Importar cURL, Postman ou OpenAPI">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="btn-clear-collections" class="icon-btn danger" title="Excluir todas as coleções e requisições">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="btn-new-request" class="icon-btn" title="Nova coleção">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+      <div id="collections-list" class="collections-list"></div>
+
+      <div class="sidebar-footer">
+        <div class="engine-pill">
+          <span class="dot-live"></span>
+          <span>Motor Rust + Tokio pronto</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-column">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <h1 id="page-title" class="page-title">Testar API</h1>
+          <p id="page-subtitle" class="page-subtitle">Envie requisições, valide contratos e inspecione respostas em tempo real.</p>
+        </div>
+        <div class="topbar-right">
+          <label class="env-picker" title="Ambiente ativo para variáveis {{chave}} e certificado TLS">
+            <span class="env-label">Ambiente</span>
+            <select id="active-env-select"></select>
+            <span id="top-mtls-badge" class="badge ok hidden" style="font-size:10.5px;padding:1px 7px;" title="Certificado digital (mTLS) ativo neste ambiente">mTLS</span>
+          </label>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <main class="content">
+        <!-- VIEW 1: API TESTER -->
+        <section id="view-api" class="view active">
+          <div class="card request-header-card">
+            <div class="request-meta-row">
+              <input id="req-name" class="inline-title-input" type="text" placeholder="Nome da requisição..." />
+              <input id="req-collection" class="inline-tag-input" type="text" placeholder="Coleção" />
+              <div class="request-quick-actions">
+                <button id="btn-api-discover" class="btn-soft">Descobrir endpoints</button>
+                <button id="btn-open-datadriven" class="btn-soft">Massa CSV/JSON</button>
+                <button id="btn-copy-curl" class="btn-soft">Copiar cURL</button>
+                <button id="btn-send-to-stress" class="btn-soft">Estressar</button>
+                <button id="btn-save-request" class="btn-soft">Salvar</button>
+                <button id="btn-delete-request" class="btn-ghost danger" title="Excluir requisição salva">Excluir</button>
+              </div>
+            </div>
+
+            <div class="url-bar">
+              <select id="req-method" class="method-select">
+                <option value="GET">GET</option>
+                <option value="POST">POST</option>
+                <option value="PUT">PUT</option>
+                <option value="PATCH">PATCH</option>
+                <option value="DELETE">DELETE</option>
+                <option value="HEAD">HEAD</option>
+                <option value="OPTIONS">OPTIONS</option>
+              </select>
+              <input id="req-url" class="url-input" type="text" spellcheck="false" placeholder="https://api.exemplo.com/v1/recurso ou {{base_url}}/posts" />
+              <div class="timeout-box" title="Tempo limite em milissegundos">
+                <span>Timeout</span>
+                <input id="req-timeout" type="number" min="500" max="120000" step="500" value="10000" />
+                <span>ms</span>
+              </div>
+              <button id="btn-send-request" class="btn-primary">
+                <span class="btn-label">Enviar</span>
+                <kbd>Ctrl+↵</kbd>
+              </button>
+            </div>
+
+            <div class="hint-strip">
+              <span>Dica: use <code>{{base_url}}</code> ou qualquer variável do ambiente selecionado. Variáveis secretas são mascaradas automaticamente nos logs.</span>
+            </div>
+
+            <div id="api-discovery-panel" class="discovery-panel hidden">
+              <div class="discovery-bar">
+                <div class="discovery-title-row">
+                  <strong>Endpoints da Base URL</strong>
+                  <span id="api-discovery-source" class="badge neutral">Pronto para buscar</span>
+                </div>
+                <div class="discovery-controls">
+                  <input id="api-discovery-base" type="text" spellcheck="false" placeholder="{{base_url}} ou URL do openapi.json" value="{{base_url}}" />
+                  <button id="btn-api-discover-run" class="btn-soft sm">Buscar</button>
+                  <button id="btn-api-discover-close" class="btn-ghost" title="Fechar painel">×</button>
+                </div>
+              </div>
+              <input id="api-discovery-filter" class="discovery-filter hidden" type="text" placeholder="Filtrar por rota, método ou descrição..." />
+              <div id="api-discovery-note" class="field-help"></div>
+              <div id="api-discovery-list" class="discovery-list"></div>
+            </div>
+          </div>
+
+          <div class="api-split">
+            <!-- Request Config Pane -->
+            <div class="card pane">
+              <div class="tabs" data-tab-group="req">
+                <button class="tab active" data-tab="params">Parâmetros <span id="count-params" class="tab-pill">0</span></button>
+                <button class="tab" data-tab="headers">Cabeçalhos <span id="count-headers" class="tab-pill">0</span></button>
+                <button class="tab" data-tab="auth">Autenticação</button>
+                <button class="tab" data-tab="body">Corpo</button>
+                <button class="tab" data-tab="assertions">Validações <span id="count-assertions" class="tab-pill">0</span></button>
+              </div>
+
+              <div class="tab-panels" data-tab-group="req">
+                <div class="tab-panel active" data-panel="params">
+                  <div class="panel-header">
+                    <span class="panel-desc">Parâmetros de consulta adicionados automaticamente à URL.</span>
+                    <button id="btn-add-param" class="btn-soft sm">+ Adicionar</button>
+                  </div>
+                  <div id="params-rows" class="kv-table"></div>
+                </div>
+
+                <div class="tab-panel" data-panel="headers">
+                  <div class="panel-header">
+                    <span class="panel-desc">Cabeçalhos HTTP personalizados enviados com a requisição.</span>
+                    <button id="btn-add-header" class="btn-soft sm">+ Adicionar</button>
+                  </div>
+                  <div id="headers-rows" class="kv-table"></div>
+                </div>
+
+                <div class="tab-panel" data-panel="auth">
+                  <div class="form-grid">
+                    <div class="field">
+                      <label for="auth-type">Tipo de autenticação</label>
+                      <select id="auth-type">
+                        <option value="none">Nenhuma</option>
+                        <option value="bearer">Bearer Token (JWT / OAuth)</option>
+                        <option value="basic">Basic Auth (Usuário e Senha)</option>
+                        <option value="api_key">API Key</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div id="auth-fields" class="auth-fields"></div>
+                </div>
+
+                <div class="tab-panel" data-panel="body">
+                  <div class="panel-header">
+                    <div class="radio-pills" id="body-type-group">
+                      <label><input type="radio" name="body_type" value="none" checked /><span>Sem corpo</span></label>
+                      <label><input type="radio" name="body_type" value="json" /><span>JSON</span></label>
+                      <label><input type="radio" name="body_type" value="graphql" /><span>GraphQL</span></label>
+                      <label><input type="radio" name="body_type" value="text" /><span>Texto</span></label>
+                      <label><input type="radio" name="body_type" value="form" /><span>Form URL-Encoded</span></label>
+                    </div>
+                    <div style="display:flex;gap:6px;">
+                      <button id="btn-gql-introspect" class="btn-soft sm hidden">Introspecção</button>
+                      <button id="btn-format-json" class="btn-soft sm">Formatar JSON</button>
+                    </div>
+                  </div>
+                  <div id="req-body-wrap" class="json-editor-wrap">
+                    <pre id="req-body-highlight" class="json-editor-highlight" aria-hidden="true"></pre>
+                    <textarea id="req-body" class="code-editor json-editor-input" rows="10" spellcheck="false" placeholder='{"chave": "valor"}'></textarea>
+                  </div>
+                  <div id="gql-editor-wrap" class="gql-editor-wrap hidden">
+                    <div class="field">
+                      <label for="gql-query">Query / Mutation GraphQL</label>
+                      <textarea id="gql-query" class="code-editor" rows="7" spellcheck="false" placeholder="query {&#10;  users {&#10;    id&#10;    name&#10;  }&#10;}"></textarea>
+                    </div>
+                    <div class="field">
+                      <label for="gql-variables">Variáveis GraphQL (JSON)</label>
+                      <textarea id="gql-variables" class="code-editor" rows="4" spellcheck="false" placeholder='{"limit": 10}'></textarea>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="tab-panel" data-panel="assertions">
+                  <div class="panel-header">
+                    <span class="panel-desc">Regras automáticas verificadas a cada resposta da API.</span>
+                    <button id="btn-add-assertion" class="btn-soft sm">+ Nova regra</button>
+                  </div>
+                  <div id="assertions-rows" class="assertions-editor"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Response Pane -->
+            <div class="card pane response-pane">
+              <div class="response-top">
+                <div class="response-title-group">
+                  <h2>Resposta</h2>
+                  <div id="resp-badges" class="resp-badges">
+                    <span class="muted-text">Aguardando envio</span>
+                  </div>
+                </div>
+                <button id="btn-copy-response" class="btn-soft sm hidden">Copiar corpo</button>
+              </div>
+
+              <div id="resp-banner" class="friendly-banner hidden"></div>
+
+              <div class="tabs" data-tab-group="resp">
+                <button class="tab active" data-tab="resp-body">Corpo</button>
+                <button class="tab" data-tab="resp-assertions">Validações <span id="count-resp-assertions" class="tab-pill">0</span></button>
+                <button class="tab" data-tab="resp-headers">Cabeçalhos <span id="count-resp-headers" class="tab-pill">0</span></button>
+              </div>
+
+              <div class="tab-panels" data-tab-group="resp">
+                <div class="tab-panel active" data-panel="resp-body">
+                  <div id="resp-empty" class="empty-state">
+                    <div class="empty-icon">✦</div>
+                    <h3>Tudo pronto para testar</h3>
+                    <p>Escolha uma requisição na barra lateral ou digite uma URL acima e clique em <strong>Enviar</strong>.</p>
+                  </div>
+                  <pre id="resp-body-pre" class="code-output hidden"></pre>
+                  <div id="resp-extract-bar" class="extract-bar hidden">
+                    <span class="extract-label">Salvar campo JSON em variável:</span>
+                    <input id="extract-json-path" type="text" spellcheck="false" placeholder="ex: id ou data.token" />
+                    <span class="muted-text">→</span>
+                    <input id="extract-var-name" type="text" spellcheck="false" placeholder="ex: api_token" />
+                    <label class="secret-toggle"><input id="extract-var-secret" type="checkbox" /> Secreta</label>
+                    <button type="button" id="btn-extract-var" class="btn-soft sm">Extrair</button>
+                  </div>
+                </div>
+
+                <div class="tab-panel" data-panel="resp-assertions">
+                  <div id="resp-assertions-list" class="assertion-results"></div>
+                </div>
+
+                <div class="tab-panel" data-panel="resp-headers">
+                  <div id="resp-headers-list" class="resp-headers-table"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 1B: WEBSOCKET CLIENT -->
+        <section id="view-websocket" class="view">
+          <div class="card request-header-card">
+            <div class="url-bar">
+              <span class="badge neutral" id="ws-status-badge">Desconectado</span>
+              <input id="ws-url" class="url-input" type="text" spellcheck="false" placeholder="wss://echo.websocket.events ou ws://127.0.0.1:8080/ws" />
+              <button id="btn-ws-connect" class="btn-primary">Conectar</button>
+              <button id="btn-ws-disconnect" class="btn-danger hidden">Desconectar</button>
+            </div>
+            <div class="hint-strip">
+              <span>Teste conexões <code>ws://</code> e <code>wss://</code> em tempo real. Suporta variáveis <code>{{chave}}</code> do ambiente ativo.</span>
+            </div>
+          </div>
+
+          <div class="api-split">
+            <div class="card pane">
+              <div class="card-head">
+                <div>
+                  <h2>Enviar Mensagem</h2>
+                  <p class="muted-text">Envie texto ou JSON pela conexão aberta (`Ctrl+Enter`).</p>
+                </div>
+                <button id="btn-ws-format" class="btn-soft sm">Formatar JSON</button>
+              </div>
+              <textarea id="ws-message-input" class="code-editor" rows="11" spellcheck="false" placeholder='{"evento": "ping", "mensagem": "Olá do Pulse!"}'></textarea>
+              <div style="display:flex;justify-content:flex-end;margin-top:12px;">
+                <button id="btn-ws-send" class="btn-primary" disabled>Enviar Mensagem</button>
+              </div>
+            </div>
+
+            <div class="card pane">
+              <div class="card-head">
+                <div>
+                  <h2>Mensagens em Tempo Real</h2>
+                  <p id="ws-msg-count" class="muted-text">0 mensagens registradas</p>
+                </div>
+                <button id="btn-ws-clear" class="btn-ghost danger">Limpar Log</button>
+              </div>
+              <div id="ws-log" class="ws-log">
+                <div class="empty-state compact">
+                  <p>Conecte-se a um servidor WebSocket para enviar e receber mensagens ao vivo.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: STRESS & LOAD TESTING -->
+        <section id="view-stress" class="view">
+          <div class="stress-layout">
+            <!-- Left Config Column -->
+            <div class="card stress-config-card">
+              <div class="card-head">
+                <div>
+                  <h2>Configurar Cenário de Carga</h2>
+                  <p class="muted-text">Simule usuários simultâneos com o motor assíncrono em Rust.</p>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="stress-source-select">Carregar requisição salva</label>
+                <select id="stress-source-select"></select>
+                <small class="field-help">Reaproveita URL, cabeçalhos, autenticação e corpo de uma requisição já salva na sua coleção.</small>
+              </div>
+
+              <div class="field">
+                <label for="stress-name">Nome do teste</label>
+                <input id="stress-name" type="text" value="Teste de Estresse — API Principal" />
+                <small class="field-help">Identificação usada no histórico e nos relatórios exportados.</small>
+              </div>
+
+              <div class="field-row">
+                <div class="field" style="flex: 0 0 118px;">
+                  <label for="stress-method">Método</label>
+                  <select id="stress-method">
+                    <option value="GET">GET</option>
+                    <option value="POST">POST</option>
+                    <option value="PUT">PUT</option>
+                    <option value="PATCH">PATCH</option>
+                    <option value="DELETE">DELETE</option>
+                  </select>
+                  <small class="field-help">Ação HTTP enviada.</small>
+                </div>
+                <div class="field" style="flex: 1;">
+                  <div class="label-row-between">
+                    <label for="stress-url">Endpoint alvo</label>
+                    <button type="button" id="btn-stress-discover" class="link-action-btn">Buscar endpoints</button>
+                  </div>
+                  <input id="stress-url" type="text" spellcheck="false" placeholder="{{base_url}}/posts" />
+                  <small class="field-help">Endereço testado. Aceita variáveis como <code>{{base_url}}</code> ou seleção automática da API.</small>
+                </div>
+              </div>
+
+              <div id="stress-discovery-panel" class="discovery-panel compact hidden">
+                <div class="discovery-bar">
+                  <div class="discovery-title-row">
+                    <strong>Endpoints descobertos</strong>
+                    <span id="stress-discovery-source" class="badge neutral">Buscando...</span>
+                  </div>
+                  <button type="button" id="btn-stress-discover-close" class="btn-ghost" style="padding:2px 7px;" title="Fechar">×</button>
+                </div>
+                <div class="discovery-controls">
+                  <input id="stress-discovery-base" type="text" spellcheck="false" placeholder="{{base_url}} ou URL do openapi.json" value="{{base_url}}" />
+                  <button type="button" id="btn-stress-discover-run" class="btn-soft sm">Buscar</button>
+                </div>
+                <input id="stress-discovery-filter" class="discovery-filter hidden" type="text" placeholder="Filtrar rotas..." />
+                <div id="stress-discovery-note" class="field-help"></div>
+                <div id="stress-discovery-list" class="discovery-list"></div>
+              </div>
+
+              <div class="field">
+                <label class="label-with-tip">
+                  <span>Perfil de Carga</span>
+                  <span class="help-tip" data-help="Define como os usuários entram no teste: Constante mantém todos ativos desde o início; Progressivo aumenta gradualmente; Pico Súbito começa leve e dispara todos de uma vez.">?</span>
+                </label>
+                <div class="profile-cards" id="stress-profiles">
+                  <button type="button" class="profile-card active" data-profile="constant">
+                    <strong>Constante</strong>
+                    <span>Carga estável do início ao fim</span>
+                  </button>
+                  <button type="button" class="profile-card" data-profile="ramp_up">
+                    <strong>Progressivo</strong>
+                    <span>Sobe usuários gradualmente</span>
+                  </button>
+                  <button type="button" class="profile-card" data-profile="spike">
+                    <strong>Pico Súbito</strong>
+                    <span>Explosão repentina de tráfego</span>
+                  </button>
+                </div>
+                <small class="field-help">Escolha como o volume de acessos se comporta ao longo do tempo.</small>
+              </div>
+
+              <div class="field-row two-col">
+                <div class="field">
+                  <label for="stress-vus" class="label-with-tip">
+                    <span>Usuários Virtuais (VUs)</span>
+                    <span class="help-tip" data-help="Cada VU simula uma pessoa usando sua API em paralelo. Ex.: 50 VUs significa até 50 chamadas acontecendo ao mesmo tempo.">?</span>
+                  </label>
+                  <input id="stress-vus" type="number" min="1" max="500" value="15" />
+                  <small class="field-help">Pessoas simuladas acessando juntas (1 a 500).</small>
+                </div>
+                <div class="field">
+                  <label for="stress-duration" class="label-with-tip">
+                    <span>Duração (segundos)</span>
+                    <span class="help-tip" data-help="Tempo total em que o teste fica enviando requisições antes de encerrar automaticamente e gerar o resumo.">?</span>
+                  </label>
+                  <input id="stress-duration" type="number" min="2" max="300" value="12" />
+                  <small class="field-help">Tempo total de execução do teste (2s a 300s).</small>
+                </div>
+              </div>
+
+              <div class="field-row two-col">
+                <div class="field">
+                  <label for="stress-rampup" class="label-with-tip">
+                    <span>Ramp-up (segundos)</span>
+                    <span class="help-tip" data-help="Usado no perfil Progressivo. Ex.: 100 VUs com Ramp-up de 10s adiciona cerca de 10 usuários por segundo, evitando um choque brusco logo no início.">?</span>
+                  </label>
+                  <input id="stress-rampup" type="number" min="0" max="120" value="4" />
+                  <small class="field-help">Tempo para subir os usuários aos poucos (perfil Progressivo).</small>
+                </div>
+                <div class="field">
+                  <label for="stress-think" class="label-with-tip">
+                    <span>Pausa entre chamadas (ms)</span>
+                    <span class="help-tip" data-help="Também chamado de Think Time. Simula o tempo de espera de um usuário real entre uma ação e outra. Use 0 ms para máxima pressão.">?</span>
+                  </label>
+                  <input id="stress-think" type="number" min="0" max="10000" step="50" value="100" />
+                  <small class="field-help">Descanso de cada VU entre requisições (0 = sem pausa).</small>
+                </div>
+              </div>
+
+              <div class="threshold-box">
+                <div class="threshold-header">
+                  <span class="threshold-title">Critérios de Aprovação (SLA)</span>
+                  <small class="field-help">Metas automáticas para considerar o teste aprovado ou reprovado.</small>
+                </div>
+                <div class="field-row two-col">
+                  <div class="field">
+                    <label for="stress-max-p95" class="label-with-tip">
+                      <span>p95 máximo (ms)</span>
+                      <span class="help-tip" data-help="O p95 significa que 95% de todas as respostas chegaram até esse tempo. Ex.: 1200 ms = 95% das chamadas responderam em até 1,2 segundo.">?</span>
+                    </label>
+                    <input id="stress-max-p95" type="number" min="50" step="50" value="1200" />
+                    <small class="field-help">Tempo máximo aceito para 95% das respostas.</small>
+                  </div>
+                  <div class="field">
+                    <label for="stress-max-err" class="label-with-tip">
+                      <span>Erro máximo (%)</span>
+                      <span class="help-tip" data-help="Porcentagem máxima de requisições que podem falhar (HTTP 4xx/5xx ou queda de rede). Ex.: 2% reprova se mais de 2 em cada 100 falharem.">?</span>
+                    </label>
+                    <input id="stress-max-err" type="number" min="0" max="100" step="0.5" value="2" />
+                    <small class="field-help">Percentual máximo tolerado de falhas.</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="stress-actions">
+                <button id="btn-start-stress" class="btn-primary full">Iniciar Teste de Estresse</button>
+                <button id="btn-stop-stress" class="btn-danger full hidden">Interromper Agora</button>
+              </div>
+              <p class="ethics-note">Use apenas em APIs e ambientes sob sua responsabilidade ou autorização.</p>
+            </div>
+
+            <!-- Right Telemetry Column -->
+            <div class="stress-telemetry-col">
+              <div id="stress-progress-card" class="card progress-card hidden">
+                <div class="progress-head">
+                  <span id="stress-progress-label">Executando teste de carga...</span>
+                  <span id="stress-progress-pct" class="mono">0%</span>
+                </div>
+                <div class="progress-track">
+                  <div id="stress-progress-fill" class="progress-fill"></div>
+                </div>
+              </div>
+
+              <div id="stress-verdict-banner" class="friendly-banner hidden"></div>
+
+              <div class="kpi-grid">
+                <div class="card kpi-card">
+                  <span class="kpi-label label-with-tip">
+                    <span>Vazão (RPS)</span>
+                    <span class="help-tip" data-help="Requisições por segundo (Requests Per Second): mede quantas chamadas sua API consegue atender a cada segundo.">?</span>
+                  </span>
+                  <strong id="kpi-rps" class="kpi-value">—</strong>
+                  <span id="kpi-vus" class="kpi-sub">0 usuários ativos</span>
+                </div>
+                <div class="card kpi-card">
+                  <span class="kpi-label label-with-tip">
+                    <span>Requisições</span>
+                    <span class="help-tip" data-help="Total acumulado de chamadas enviadas desde o início do teste, junto com a taxa de respostas bem-sucedidas.">?</span>
+                  </span>
+                  <strong id="kpi-total" class="kpi-value">0</strong>
+                  <span id="kpi-success" class="kpi-sub">0% sucesso</span>
+                </div>
+                <div class="card kpi-card">
+                  <span class="kpi-label label-with-tip">
+                    <span>Latência p95</span>
+                    <span class="help-tip" data-help="95% das respostas foram entregues neste tempo ou menos. É o indicador principal da velocidade percebida pelos usuários.">?</span>
+                  </span>
+                  <strong id="kpi-p95" class="kpi-value">—</strong>
+                  <span id="kpi-avg" class="kpi-sub">Média: —</span>
+                </div>
+                <div class="card kpi-card">
+                  <span class="kpi-label label-with-tip">
+                    <span>Latência p99</span>
+                    <span class="help-tip" data-help="99% das respostas chegaram neste tempo ou menos — ajuda a enxergar os piores picos de lentidão (1% mais lento).">?</span>
+                  </span>
+                  <strong id="kpi-p99" class="kpi-value">—</strong>
+                  <span id="kpi-p50" class="kpi-sub">Mediana p50: —</span>
+                </div>
+              </div>
+
+              <div class="card chart-card">
+                <div class="card-head">
+                  <div>
+                    <h3>Desempenho em Tempo Real</h3>
+                    <p class="muted-text">Acompanhe RPS (coral) e Latência p95 em ms (âmbar) segundo a segundo.</p>
+                  </div>
+                  <div class="chart-actions">
+                    <button id="btn-export-stress-pdf" class="btn-primary sm hidden">Exportar PDF</button>
+                    <button id="btn-export-stress-json" class="btn-soft sm hidden">Exportar JSON</button>
+                    <button id="btn-export-stress-html" class="btn-soft sm hidden">Relatório HTML</button>
+                  </div>
+                </div>
+                <div id="stress-chart-wrap" class="chart-wrap">
+                  <div class="empty-state compact">
+                    <p>Os gráficos aparecerão ao vivo assim que o teste começar.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card status-dist-card">
+                <h3>Distribuição de Respostas & Diagnóstico</h3>
+                <div id="stress-status-dist" class="status-dist-body">
+                  <p class="muted-text">Nenhuma execução realizada ainda.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: APP HEALTH MONITOR -->
+        <section id="view-health" class="view">
+          <div class="card toolbar-card">
+            <div>
+              <h2>Monitoramento de Aplicações & Endpoints</h2>
+              <p class="muted-text">Verifique disponibilidade, HTTPS, latência e conteúdo esperado de múltiplas aplicações simultaneamente.</p>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btn-add-health" class="btn-soft">+ Adicionar Aplicação</button>
+              <button id="btn-run-health" class="btn-primary">Verificar Todas Agora</button>
+            </div>
+          </div>
+
+          <div id="health-form-card" class="card hidden">
+            <div class="card-head">
+              <h3>Nova Aplicação para Monitorar</h3>
+              <button id="btn-cancel-health" class="btn-ghost">Cancelar</button>
+            </div>
+            <div class="field-row three-col">
+              <div class="field">
+                <label for="ht-name">Nome da aplicação</label>
+                <input id="ht-name" type="text" placeholder="Ex.: Portal do Cliente" />
+                <small class="field-help">Apelido amigável exibido no card de monitoramento.</small>
+              </div>
+              <div class="field">
+                <label for="ht-url">URL completa</label>
+                <input id="ht-url" type="text" placeholder="https://app.exemplo.com/health" />
+                <small class="field-help">Endereço verificado (aceita variáveis como <code>{{base_url}}</code>).</small>
+              </div>
+              <div class="field">
+                <label for="ht-keyword">Palavra-chave esperada (opcional)</label>
+                <input id="ht-keyword" type="text" placeholder="Ex.: ok ou healthy" />
+                <small class="field-help">Texto que precisa existir na resposta para confirmar integridade.</small>
+              </div>
+            </div>
+            <div class="field-row three-col">
+              <div class="field">
+                <label for="ht-status">Status HTTP esperado</label>
+                <input id="ht-status" type="number" value="200" />
+                <small class="field-help">Código que indica que o serviço está normal (geralmente 200).</small>
+              </div>
+              <div class="field">
+                <label for="ht-latency">Latência ideal máxima (ms)</label>
+                <input id="ht-latency" type="number" value="1200" />
+                <small class="field-help">Acima deste tempo a aplicação será sinalizada como "Lento".</small>
+              </div>
+              <div class="field align-end">
+                <button id="btn-save-health" class="btn-primary">Salvar Monitor</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="health-grid" class="health-grid"></div>
+        </section>
+
+        <!-- VIEW 4: SECURITY AUDIT -->
+        <section id="view-security" class="view">
+          <div class="stress-layout">
+            <!-- Left Config Column -->
+            <div class="card stress-config-card">
+              <div class="card-head">
+                <div>
+                  <h2>Auditoria de Segurança (OWASP)</h2>
+                  <p class="muted-text">Verificações defensivas e não destrutivas inspiradas no OWASP API Top 10.</p>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="sec-source-select">Carregar requisição salva</label>
+                <select id="sec-source-select"></select>
+                <small class="field-help">Herda automaticamente URL, método, cabeçalhos e autenticação da coleção.</small>
+              </div>
+
+              <div class="field-row">
+                <div class="field" style="flex: 0 0 112px;">
+                  <label for="sec-method">Método</label>
+                  <select id="sec-method">
+                    <option value="GET">GET</option>
+                    <option value="POST">POST</option>
+                    <option value="PUT">PUT</option>
+                    <option value="PATCH">PATCH</option>
+                    <option value="DELETE">DELETE</option>
+                  </select>
+                </div>
+                <div class="field" style="flex: 1;">
+                  <div class="label-row-between">
+                    <label for="sec-url">Endpoint alvo</label>
+                    <button type="button" id="btn-sec-discover" class="link-action-btn">Buscar endpoints</button>
+                  </div>
+                  <input id="sec-url" type="text" spellcheck="false" placeholder="{{base_url}}/protected" />
+                  <small class="field-help">Aceita variáveis como <code>{{base_url}}</code> ou seleção automática.</small>
+                </div>
+              </div>
+
+              <div id="sec-discovery-panel" class="discovery-panel compact hidden">
+                <div class="discovery-bar">
+                  <div class="discovery-title-row">
+                    <strong>Endpoints descobertos</strong>
+                    <span id="sec-discovery-source" class="badge neutral">Buscando...</span>
+                  </div>
+                  <button type="button" id="btn-sec-discover-close" class="btn-ghost" style="padding:2px 7px;" title="Fechar">×</button>
+                </div>
+                <div class="discovery-controls">
+                  <input id="sec-discovery-base" type="text" spellcheck="false" placeholder="{{base_url}} ou URL do openapi.json" value="{{base_url}}" />
+                  <button type="button" id="btn-sec-discover-run" class="btn-soft sm">Buscar</button>
+                </div>
+                <input id="sec-discovery-filter" class="discovery-filter hidden" type="text" placeholder="Filtrar rotas..." />
+                <div id="sec-discovery-note" class="field-help"></div>
+                <div id="sec-discovery-list" class="discovery-list"></div>
+              </div>
+
+              <div class="threshold-box sec-multi-box">
+                <div class="label-row-between">
+                  <span class="threshold-title">Múltiplos Endpoints (Teste em Lote)</span>
+                  <span id="sec-multi-count" class="badge neutral">0 selecionado(s)</span>
+                </div>
+                <small class="field-help">Adicione vários endpoints ou carregue todos da <code>{{base_url}}</code> / Coleções para auditar simultaneamente no mesmo relatório.</small>
+                <div class="sec-multi-toolbar">
+                  <button type="button" id="btn-sec-add-target" class="btn-soft sm">+ Adicionar alvo</button>
+                  <button type="button" id="btn-sec-load-base" class="btn-soft sm">Todos da Base URL</button>
+                  <button type="button" id="btn-sec-load-collections" class="btn-soft sm">Das Coleções</button>
+                </div>
+                <div id="sec-multi-select-bar" class="sec-multi-select-bar hidden">
+                  <button type="button" id="btn-sec-check-all" class="link-action-btn">Marcar todos</button>
+                  <button type="button" id="btn-sec-uncheck-all" class="link-action-btn">Desmarcar</button>
+                  <button type="button" id="btn-sec-clear-targets" class="link-action-btn" style="color:var(--danger);margin-left:auto;">Limpar lista</button>
+                </div>
+                <div id="sec-targets-list" class="sec-targets-list"></div>
+              </div>
+
+              <div class="field">
+                <label for="sec-bearer">Token Bearer — Usuário A (opcional)</label>
+                <input id="sec-bearer" type="text" spellcheck="false" placeholder="Ex.: {{api_token}}" />
+                <small class="field-help">Se preenchido, o Pulse valida se a rota bloqueia chamadas sem token e com token inválido.</small>
+              </div>
+
+              <div class="field">
+                <label for="sec-bearer-b" class="label-with-tip">
+                  <span>Token Bearer — Usuário B · BOLA/IDOR (opcional)</span>
+                  <span class="help-tip" data-help="OWASP API1 (BOLA/IDOR): informe o token de um segundo usuário diferente para testar se ele consegue acessar o mesmo recurso do Usuário A.">?</span>
+                </label>
+                <input id="sec-bearer-b" type="text" spellcheck="false" placeholder="Ex.: token-outro-usuario" />
+                <small class="field-help">Compara se um segundo usuário consegue ler indevidamente o recurso do Usuário A.</small>
+              </div>
+
+              <div class="threshold-box">
+                <div class="threshold-header">
+                  <span class="threshold-title">Verificações incluídas</span>
+                  <small class="field-help">Marque os módulos defensivos que deseja executar.</small>
+                </div>
+                <div class="sec-checklist">
+                  <label class="sec-check-item">
+                    <input id="sec-chk-headers" type="checkbox" checked />
+                    <div>
+                      <strong>Cabeçalhos HTTP e HTTPS</strong>
+                      <small class="field-help">Checa HSTS, nosniff, CSP e exposição de servidor.</small>
+                    </div>
+                  </label>
+                  <label class="sec-check-item">
+                    <input id="sec-chk-cors" type="checkbox" checked />
+                    <div>
+                      <strong>Política CORS</strong>
+                      <small class="field-help">Detecta liberação curinga (*) ou reflexão de origem externa.</small>
+                    </div>
+                  </label>
+                  <label class="sec-check-item">
+                    <input id="sec-chk-auth" type="checkbox" checked />
+                    <div>
+                      <strong>Controle de Autenticação (API2)</strong>
+                      <small class="field-help">Testa rejeição sem credenciais e com token inválido.</small>
+                    </div>
+                  </label>
+                  <label class="sec-check-item">
+                    <input id="sec-chk-leaks" type="checkbox" checked />
+                    <div>
+                      <strong>Erros Verbosos e Vazamentos (API3)</strong>
+                      <small class="field-help">Procura stack traces, erros SQL e chaves expostas.</small>
+                    </div>
+                  </label>
+                  <label class="sec-check-item">
+                    <input id="sec-chk-rate" type="checkbox" checked />
+                    <div>
+                      <strong>Rate Limiting (API4)</strong>
+                      <small class="field-help">Rajada leve de 15 chamadas para detectar limite/429.</small>
+                    </div>
+                  </label>
+                  <label class="sec-check-item">
+                    <input id="sec-chk-surface" type="checkbox" checked />
+                    <div>
+                      <strong>Superfície e Métodos Expostos (API9)</strong>
+                      <small class="field-help">Checa método TRACE e rotas sensíveis como /.env e /actuator.</small>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div class="sec-action-stack">
+                <button id="btn-run-security" class="btn-primary full">Executar Auditoria neste Endpoint</button>
+                <button id="btn-run-batch-security" class="btn-soft full">Auditar Todos os Endpoints da Base URL (Lote)</button>
+              </div>
+              <p class="ethics-note">Auditoria exclusivamente defensiva e não destrutiva. Execute apenas em APIs sob sua autorização.</p>
+            </div>
+
+            <!-- Right Report Column -->
+            <div class="stress-telemetry-col">
+              <div id="sec-empty-card" class="card empty-state">
+                <div class="empty-icon">🛡</div>
+                <h3>Pronto para auditar sua API</h3>
+                <p>Escolha um endpoint ao lado e clique em <strong>Executar Auditoria de Segurança</strong> para receber a nota, os achados classificados e recomendações práticas de correção.</p>
+              </div>
+
+              <div id="sec-report-area" class="sec-report-area hidden">
+                <div class="card sec-hero-card">
+                  <div class="sec-score-ring-wrap">
+                    <svg class="sec-ring" viewBox="0 0 110 110">
+                      <circle class="sec-ring-bg" cx="55" cy="55" r="46" />
+                      <circle id="sec-ring-fg" class="sec-ring-fg" cx="55" cy="55" r="46" />
+                    </svg>
+                    <div class="sec-ring-center">
+                      <strong id="sec-score-num">0</strong>
+                      <span id="sec-grade-label">—</span>
+                    </div>
+                  </div>
+                  <div class="sec-hero-info">
+                    <div class="sec-hero-top">
+                      <div>
+                        <h2 id="sec-report-title">Relatório de Segurança</h2>
+                        <div id="sec-report-url" class="health-url"></div>
+                      </div>
+                      <div class="chart-actions">
+                        <button id="btn-export-sec-pdf" class="btn-primary sm">Exportar PDF</button>
+                        <button id="btn-export-sec-md" class="btn-soft sm">Exportar Markdown</button>
+                        <button id="btn-export-sec-json" class="btn-soft sm">Exportar JSON</button>
+                        <button id="btn-export-sec-html" class="btn-soft sm">Relatório HTML</button>
+                      </div>
+                    </div>
+                    <div id="sec-severity-pills" class="resp-badges"></div>
+                  </div>
+                </div>
+
+                <div id="sec-batch-endpoints-card" class="card hidden" style="padding:14px 16px;">
+                  <div class="card-head" style="margin-bottom:8px;">
+                    <div>
+                      <h3>Resumo por Endpoint Auditado</h3>
+                      <p class="muted-text">Clique em qualquer rota para inspecionar seus achados individuais ou exporte o relatório consolidado acima.</p>
+                    </div>
+                  </div>
+                  <div id="sec-batch-endpoints-list" class="batch-endpoints-grid"></div>
+                </div>
+
+                <div class="card toolbar-card" style="padding: 12px 16px;">
+                  <div class="filter-pills" id="sec-findings-filters">
+                    <button class="filter-pill active" data-sec-filter="all">Todos</button>
+                    <button class="filter-pill" data-sec-filter="issues">Pontos de Atenção</button>
+                    <button class="filter-pill" data-sec-filter="high">Crítico / Alto</button>
+                    <button class="filter-pill" data-sec-filter="ok">Aprovados</button>
+                  </div>
+                  <span id="sec-duration-label" class="muted-text"></span>
+                </div>
+
+                <div id="sec-findings-list" class="sec-findings-list"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: ENVIRONMENTS -->
+        <section id="view-environments" class="view">
+          <div class="env-layout">
+            <div class="card env-list-card">
+              <div class="card-head">
+                <h2>Ambientes</h2>
+                <button id="btn-add-env" class="btn-soft sm">+ Novo</button>
+              </div>
+              <div id="env-list" class="env-list"></div>
+            </div>
+
+            <div class="card env-editor-card">
+              <div class="card-head">
+                <div style="flex: 1;">
+                  <input id="env-name-input" class="inline-title-input" type="text" placeholder="Nome do ambiente" />
+                  <p class="muted-text">Referencie variáveis com <code>{{nome_da_variavel}}</code> em URLs, cabeçalhos, autenticação ou corpo.</p>
+                </div>
+                <div class="toolbar-actions">
+                  <button id="btn-add-env-var" class="btn-soft sm">+ Variável</button>
+                  <button id="btn-delete-env" class="btn-ghost danger">Excluir Ambiente</button>
+                </div>
+              </div>
+              <div id="env-vars-table" class="kv-table env-table"></div>
+
+              <div class="tls-section">
+                <div class="tls-section-head">
+                  <div>
+                    <div class="label-with-tip">
+                      <h3>Certificado Digital (TLS / mTLS)</h3>
+                      <span id="env-tls-status-badge" class="badge neutral">Inativo</span>
+                    </div>
+                    <p class="muted-text">Carregue o certificado público e a chave privada em formato PEM exigidos por APIs com autenticação mútua (mTLS).</p>
+                  </div>
+                  <label class="tls-switch-label">
+                    <input id="env-tls-enabled" type="checkbox" />
+                    <span>Ativar TLS/mTLS neste ambiente</span>
+                  </label>
+                </div>
+
+                <div id="env-tls-body" class="tls-grid">
+                  <!-- Native PFX / P12 with Password -->
+                  <div class="tls-slot">
+                    <div class="tls-slot-head">
+                      <div>
+                        <strong>Certificado Digital A1 (`.pfx` / `.p12` com senha)</strong>
+                        <small class="field-help">Carregue direto seu certificado A1 (Pix, Open Finance, SEFAZ, e-CAC) sem precisar converter para PEM. Protegido com DPAPI em disco.</small>
+                      </div>
+                      <span id="tls-pfx-badge" class="badge neutral">Opcional</span>
+                    </div>
+                    <div class="tls-slot-actions">
+                      <input id="tls-pfx-file" type="file" accept=".pfx,.p12" class="hidden" />
+                      <button type="button" id="btn-tls-pfx-upload" class="btn-soft sm">Carregar .pfx / .p12...</button>
+                      <input id="tls-pfx-password" type="password" style="width:200px;padding:5px 9px;font-size:12.5px;" placeholder="Senha do certificado" />
+                      <button type="button" id="btn-tls-pfx-clear" class="btn-ghost danger hidden" style="font-size:12px;">Remover</button>
+                    </div>
+                  </div>
+
+                  <!-- Public Cert -->
+                  <div class="tls-slot">
+                    <div class="tls-slot-head">
+                      <div>
+                        <strong>Certificado / Chave Pública</strong>
+                        <small class="field-help">Arquivo <code>.crt</code>, <code>.cer</code> ou <code>.pem</code> (contendo <code>BEGIN CERTIFICATE</code>).</small>
+                      </div>
+                      <span id="tls-cert-badge" class="badge neutral">Não carregado</span>
+                    </div>
+                    <div class="tls-slot-actions">
+                      <input id="tls-cert-file" type="file" accept=".pem,.crt,.cer,.txt" class="hidden" />
+                      <button type="button" id="btn-tls-cert-upload" class="btn-soft sm">Carregar arquivo...</button>
+                      <button type="button" id="btn-tls-cert-toggle" class="btn-ghost" style="font-size:12px;">Colar PEM</button>
+                      <button type="button" id="btn-tls-cert-clear" class="btn-ghost danger hidden" style="font-size:12px;">Remover</button>
+                    </div>
+                    <textarea id="tls-cert-pem" class="code-editor tls-pem-input hidden" rows="4" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----"></textarea>
+                  </div>
+
+                  <!-- Private Key -->
+                  <div class="tls-slot">
+                    <div class="tls-slot-head">
+                      <div>
+                        <strong>Chave Privada</strong>
+                        <small class="field-help">Arquivo <code>.key</code> ou <code>.pem</code> sem senha (<code>BEGIN PRIVATE KEY</code> ou <code>BEGIN RSA PRIVATE KEY</code>).</small>
+                      </div>
+                      <span id="tls-key-badge" class="badge neutral">Não carregada</span>
+                    </div>
+                    <div class="tls-slot-actions">
+                      <input id="tls-key-file" type="file" accept=".key,.pem,.txt" class="hidden" />
+                      <button type="button" id="btn-tls-key-upload" class="btn-soft sm">Carregar arquivo...</button>
+                      <button type="button" id="btn-tls-key-toggle" class="btn-ghost" style="font-size:12px;">Colar chave</button>
+                      <button type="button" id="btn-tls-key-clear" class="btn-ghost danger hidden" style="font-size:12px;">Remover</button>
+                    </div>
+                    <textarea id="tls-key-pem" class="code-editor tls-pem-input hidden" rows="4" spellcheck="false" placeholder="-----BEGIN PRIVATE KEY-----&#10;...&#10;-----END PRIVATE KEY-----"></textarea>
+                  </div>
+
+                  <!-- Optional Root CA -->
+                  <div class="tls-slot">
+                    <div class="tls-slot-head">
+                      <div>
+                        <strong>Certificado CA Raiz (opcional)</strong>
+                        <small class="field-help">Cadeia confiável customizada (<code>.crt</code> / <code>.pem</code>) para servidores corporativos ou sandbox.</small>
+                      </div>
+                      <span id="tls-ca-badge" class="badge neutral">Opcional</span>
+                    </div>
+                    <div class="tls-slot-actions">
+                      <input id="tls-ca-file" type="file" accept=".pem,.crt,.cer,.txt" class="hidden" />
+                      <button type="button" id="btn-tls-ca-upload" class="btn-soft sm">Carregar arquivo...</button>
+                      <button type="button" id="btn-tls-ca-toggle" class="btn-ghost" style="font-size:12px;">Colar CA</button>
+                      <button type="button" id="btn-tls-ca-clear" class="btn-ghost danger hidden" style="font-size:12px;">Remover</button>
+                    </div>
+                    <textarea id="tls-ca-pem" class="code-editor tls-pem-input hidden" rows="4" spellcheck="false" placeholder="-----BEGIN CERTIFICATE-----&#10;...&#10;-----END CERTIFICATE-----"></textarea>
+                  </div>
+
+                  <label class="sec-check-item tls-insecure-row">
+                    <input id="env-tls-insecure" type="checkbox" />
+                    <div>
+                      <strong>Permitir certificados autoassinados / inválidos</strong>
+                      <small class="field-help">Use apenas em ambientes locais ou de homologação. Mantém o certificado cliente (mTLS) ativo, mas ignora validação da cadeia do servidor.</small>
+                    </div>
+                  </label>
+
+                  <div class="hint-strip">
+                    <span>Segurança em repouso: variáveis secretas, chaves privadas PEM e certificados `.pfx` + senha são criptografados em disco via <strong>Windows DPAPI</strong>.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 5: HISTORY -->
+        <section id="view-history" class="view">
+          <div class="card toolbar-card">
+            <div class="filter-pills" id="history-filters">
+              <button class="filter-pill active" data-filter="all">Todos</button>
+              <button class="filter-pill" data-filter="api">Testes de API</button>
+              <button class="filter-pill" data-filter="load">Estresse & Carga</button>
+              <button class="filter-pill" data-filter="health">Saúde de Apps</button>
+              <button class="filter-pill" data-filter="security">Segurança</button>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btn-compare-stress" class="btn-primary sm hidden">Comparar Estresse (2)</button>
+              <button id="btn-export-history" class="btn-soft">Exportar JSON</button>
+              <button id="btn-clear-history" class="btn-ghost danger">Limpar Histórico</button>
+            </div>
+          </div>
+
+          <div id="stress-compare-card" class="card hidden">
+            <div class="card-head">
+              <div>
+                <h2>Comparação de Testes de Estresse (Baseline vs Atual)</h2>
+                <p id="stress-compare-sub" class="muted-text"></p>
+              </div>
+              <button type="button" id="btn-close-compare" class="btn-ghost">Fechar</button>
+            </div>
+            <div id="stress-compare-body" class="compare-grid"></div>
+          </div>
+
+          <div id="history-list" class="history-list"></div>
+        </section>
+
+        <!-- VIEW 7: SETTINGS & ACCESSIBILITY THEMES -->
+        <section id="view-settings" class="view">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Aparência — Modo Claro e Modo Escuro</h2>
+                <p class="muted-text">Alterne rapidamente entre o modo claro e o Dark Mode dedicado, ou escolha qualquer tema especializado abaixo.</p>
+              </div>
+              <div class="mode-switch" id="appearance-mode-switch" role="group" aria-label="Modo de aparência">
+                <button type="button" class="mode-switch-btn" data-mode="light">☀ Modo Claro</button>
+                <button type="button" class="mode-switch-btn" data-mode="dark">☾ Modo Escuro</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Temas Visuais e Conforto Ocular</h2>
+                <p class="muted-text">Paletas modernas desenhadas para reduzir ofuscamento, cansaço visual e halos de astigmatismo.</p>
+              </div>
+              <span id="settings-active-theme-badge" class="badge ok">Papel Quente</span>
+            </div>
+
+            <div id="theme-cards-grid" class="theme-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Temas para Daltonismo</h2>
+                <p class="muted-text">Paletas calibradas individualmente para cada tipo de deficiência na percepção de cores, garantindo distinção clara em status, métodos HTTP e JSON.</p>
+              </div>
+            </div>
+
+            <div id="colorblind-cards-grid" class="theme-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Acessibilidade e Conforto de Leitura</h2>
+                <p class="muted-text">Ajustes complementares para reduzir cansaço visual, sensibilidade à luz ou movimento.</p>
+              </div>
+            </div>
+
+            <div class="settings-controls-grid">
+              <div class="setting-box">
+                <div class="setting-box-head">
+                  <strong>Tamanho da fonte</strong>
+                  <small class="field-help">Escolha um preset ou digite exatamente o tamanho em pixels (11 a 26 px).</small>
+                </div>
+                <div class="radio-pills" id="font-size-group">
+                  <label><input type="radio" name="font_size_preset" value="14" checked /><span>Padrão (14px)</span></label>
+                  <label><input type="radio" name="font_size_preset" value="15.5" /><span>Confortável (15.5px)</span></label>
+                  <label><input type="radio" name="font_size_preset" value="17" /><span>Grande (17px)</span></label>
+                </div>
+                <div class="font-custom-row">
+                  <label for="setting-font-size-custom">Personalizado:</label>
+                  <div class="font-input-unit">
+                    <input id="setting-font-size-custom" type="number" min="11" max="26" step="0.5" value="14" />
+                    <span>px</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="setting-box">
+                <label class="sec-check-item">
+                  <input id="setting-reading-space" type="checkbox" />
+                  <div>
+                    <strong>Espaçamento de leitura ampliado</strong>
+                    <small class="field-help">Aumenta levemente a altura de linha e o espaçamento entre letras — útil contra fadiga ocular e dislexia.</small>
+                  </div>
+                </label>
+              </div>
+
+              <div class="setting-box">
+                <label class="sec-check-item">
+                  <input id="setting-reduce-motion" type="checkbox" />
+                  <div>
+                    <strong>Reduzir animações e transições</strong>
+                    <small class="field-help">Remove efeitos de movimento e pulsação, trazendo mais conforto para sensibilidade vestibular ou enxaquecas.</small>
+                  </div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Caminho Padrão de Exportações</h2>
+                <p class="muted-text">Pasta onde todos os relatórios exportados (PDF, Markdown, HTML, JSON e backups) serão salvos automaticamente.</p>
+              </div>
+            </div>
+            <div class="export-path-row">
+              <input id="setting-export-dir" class="export-path-input" type="text" spellcheck="false" placeholder="Ex.: C:\Users\...\Downloads\Pulse Reports" />
+              <div class="toolbar-actions">
+                <button type="button" id="btn-pick-export-dir" class="btn-soft">Escolher pasta...</button>
+                <button type="button" id="btn-open-export-dir" class="btn-soft">Abrir pasta</button>
+                <button type="button" id="btn-reset-export-dir" class="btn-ghost">Padrão</button>
+              </div>
+            </div>
+            <small class="field-help" style="margin-top:6px;">Se a pasta informada ainda não existir, o Pulse a cria automaticamente no momento da exportação.</small>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>Backup e Compartilhamento do Workspace</h2>
+                <p class="muted-text">Exporte ou restaure suas coleções, ambientes e monitores de saúde em JSON para compartilhar com sua equipe com segurança.</p>
+              </div>
+            </div>
+            <div class="backup-row">
+              <label class="sec-check-item" style="flex:1;">
+                <input id="backup-omit-secrets" type="checkbox" checked />
+                <div>
+                  <strong>Omitir variáveis secretas e chaves privadas TLS ao exportar</strong>
+                  <small class="field-help">Recomendado ao compartilhar com outras pessoas: limpa valores marcados como secretos e chaves privadas PEM.</small>
+                </div>
+              </label>
+              <div class="toolbar-actions">
+                <input id="backup-import-file" type="file" accept=".json" class="hidden" />
+                <button type="button" id="btn-import-workspace" class="btn-soft">Importar Workspace (.json)</button>
+                <button type="button" id="btn-export-workspace" class="btn-primary">Exportar Workspace (.json)</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 8: ABOUT PULSE -->
+        <section id="view-about" class="view">
+          <div class="card about-hero">
+            <div class="about-hero-mark" aria-hidden="true">
+              <svg viewBox="0 0 32 32" fill="none">
+                <path d="M4 17H10.5L13.8 8.5L18.2 23.5L21.4 14L23.5 17H28" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <div class="about-hero-info">
+              <div class="about-hero-title-row">
+                <h2>Pulse</h2>
+                <span class="badge ok">v0.2.0</span>
+                <span class="badge neutral">Desktop + CLI</span>
+              </div>
+              <p class="about-lead">
+                Estúdio desktop e CLI escrito em <strong>Rust + Tauri v2</strong> para testar APIs (REST, GraphQL e WebSocket), monitorar a saúde de aplicações, realizar testes de carga/estresse em tempo real e executar auditorias defensivas de segurança (OWASP API).
+              </p>
+              <div class="resp-badges">
+                <span class="badge neutral">Motor Rust + Tokio</span>
+                <span class="badge neutral">Tauri v2 Nativo</span>
+                <span class="badge neutral">Windows DPAPI</span>
+                <span class="badge neutral">mTLS (PEM &amp; .pfx)</span>
+                <span class="badge neutral">Relatórios PDF / MD / HTML / JSON</span>
+                <span class="badge neutral">100% Local · Sem Telemetria</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <h2>O que você pode fazer no Pulse</h2>
+                <p class="muted-text">Visão geral didática de cada módulo integrado à aplicação.</p>
+              </div>
+            </div>
+            <div class="about-grid">
+              <div class="about-feature">
+                <strong>Testar APIs (REST &amp; GraphQL)</strong>
+                <p>Envie requisições com parâmetros, cabeçalhos, autenticação, corpo JSON colorido, queries GraphQL com introspecção, asserções automáticas, extração de variáveis da resposta e execução em massa via CSV/JSON.</p>
+              </div>
+              <div class="about-feature">
+                <strong>WebSocket em Tempo Real</strong>
+                <p>Conecte-se a servidores <code>ws://</code> e <code>wss://</code>, envie mensagens formatadas em JSON e acompanhe o fluxo bidirecional com registro de horários.</p>
+              </div>
+              <div class="about-feature">
+                <strong>Teste de Estresse &amp; Carga</strong>
+                <p>Simule até 500 usuários virtuais concorrentes nos perfis Constante, Progressivo ou Pico Súbito, com gráficos ao vivo de RPS e latência p95/p99, critérios de SLA, comparador histórico e relatório completo em PDF.</p>
+              </div>
+              <div class="about-feature">
+                <strong>Auditoria de Segurança (OWASP API)</strong>
+                <p>Verificações defensivas e não destrutivas em um, vários ou todos os endpoints da <code>{{base_url}}</code>: cabeçalhos HTTP, HTTPS, CORS, autenticação, BOLA/IDOR, vazamento de erros, rate limit e superfície exposta.</p>
+              </div>
+              <div class="about-feature">
+                <strong>Saúde de Aplicações</strong>
+                <p>Verifique simultaneamente a disponibilidade, tempo de resposta, HTTPS e palavras-chave de múltiplos serviços e APIs com diagnósticos claros.</p>
+              </div>
+              <div class="about-feature">
+                <strong>Ambientes, Variáveis &amp; Certificados</strong>
+                <p>Organize variáveis <code>{{chave}}</code> com visualização ao passar o mouse e proteção de segredos, além de certificados digitais mTLS em PEM (<code>.crt</code>/<code>.key</code>) ou A1 (<code>.pfx</code>/<code>.p12</code>).</p>
+              </div>
+              <div class="about-feature">
+                <strong>Conforto Ocular &amp; Acessibilidade</strong>
+                <p>12 temas (incluindo Dark Mode, Dracula, Sépia, Alto Contraste AAA e 4 temas dedicados para Protanopia, Deuteranopia, Tritanopia e Acromatopsia), fonte ajustável de 11 a 26px e redução de animações.</p>
+              </div>
+              <div class="about-feature">
+                <strong>Modo CLI para Automação e CI/CD</strong>
+                <p>Execute testes de API, estresse ou auditoria de segurança direto pelo terminal usando o próprio <code>Pulse.exe</code>, com códigos de saída padronizados e geração de PDF/JSON.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="api-split">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Privacidade e Uso Responsável</h2>
+                  <p class="muted-text">Como seus dados são tratados pelo Pulse.</p>
+                </div>
+              </div>
+              <ul class="about-list">
+                <li><strong>Dados 100% locais:</strong> suas coleções, ambientes, certificados e histórico ficam armazenados apenas no seu computador. Nenhuma telemetria é enviada para terceiros.</li>
+                <li><strong>Criptografia em repouso:</strong> variáveis marcadas como secretas, chaves privadas PEM e certificados <code>.pfx</code> com senha são criptografados em disco via <strong>Windows DPAPI</strong>.</li>
+                <li><strong>Uso ético:</strong> testes de carga, estresse e auditorias de segurança devem ser executados exclusivamente em APIs e aplicações sob sua responsabilidade ou autorização formal.</li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <h2>Atalhos Úteis &amp; CLI</h2>
+                  <p class="muted-text">Ganhe agilidade no teclado ou automatize no terminal.</p>
+                </div>
+              </div>
+              <div class="shortcuts-list">
+                <div class="shortcut-row"><span>Enviar requisição / mensagem WebSocket</span><kbd>Ctrl + Enter</kbd></div>
+                <div class="shortcut-row"><span>Abrir variável <code>{{chave}}</code> em Ambientes</span><kbd>Ctrl + Clique</kbd></div>
+                <div class="shortcut-row"><span>Indentar 2 espaços no editor JSON</span><kbd>Tab</kbd></div>
+                <div class="shortcut-row"><span>Fechar modais ou tooltips abertos</span><kbd>Esc</kbd></div>
+              </div>
+              <pre class="code-output" style="margin-top:12px;max-height:130px;">Pulse.exe api http://127.0.0.1:3000/health
+Pulse.exe security http://127.0.0.1:3000 --batch --pdf auditoria.pdf
+Pulse.exe stress http://127.0.0.1:3000/stress --vus 25 --duration 10 --pdf estresse.pdf</pre>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- New Collection Modal -->
+  <div id="new-collection-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-col-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="modal-col-title">Nova Coleção</h2>
+          <p class="muted-text">Organize suas requisições por API, módulo ou projeto.</p>
+        </div>
+        <button type="button" id="btn-close-col-modal" class="btn-ghost" title="Fechar">×</button>
+      </div>
+      <form id="new-collection-form" class="modal-body">
+        <div class="field">
+          <label for="modal-collection-name">Nome da coleção</label>
+          <input id="modal-collection-name" type="text" placeholder="Ex.: Pagamentos, Usuários, API Local..." autocomplete="off" required />
+          <small class="field-help">Digite o nome da nova coleção que aparecerá em Coleções Salvas.</small>
+        </div>
+        <div class="field">
+          <label for="modal-request-name">Nome da primeira requisição (opcional)</label>
+          <input id="modal-request-name" type="text" placeholder="Ex.: Listar registros" autocomplete="off" />
+          <small class="field-help">Se deixar em branco, começará como "Nova requisição".</small>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel-col-modal" class="btn-soft">Cancelar</button>
+          <button type="submit" class="btn-primary">Criar Coleção</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Import cURL / Postman / OpenAPI Modal -->
+  <div id="import-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <div>
+          <h2 id="import-modal-title">Importar Coleção ou Requisição</h2>
+          <p class="muted-text">Cole um comando <strong>cURL</strong> ou carregue um JSON de <strong>Postman Collection v2</strong> ou <strong>OpenAPI / Swagger</strong>.</p>
+        </div>
+        <button type="button" id="btn-close-import-modal" class="btn-ghost" title="Fechar">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-row">
+          <div class="field" style="flex:1;">
+            <label for="import-collection-name">Nome da coleção (opcional)</label>
+            <input id="import-collection-name" type="text" placeholder="Deixe vazio para usar o nome do arquivo/spec" />
+          </div>
+          <div class="field align-end">
+            <input id="import-file-input" type="file" accept=".json,.txt" class="hidden" />
+            <button type="button" id="btn-import-file" class="btn-soft">Carregar arquivo .json...</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="import-raw-text">Comando cURL ou conteúdo JSON</label>
+          <textarea id="import-raw-text" class="code-editor" rows="8" spellcheck="false" placeholder='curl -X POST "https://api.exemplo.com/users" -H "Authorization: Bearer ..." -d '\''{"nome":"Ana"}'\'''></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel-import-modal" class="btn-soft">Cancelar</button>
+          <button type="button" id="btn-confirm-import" class="btn-primary">Importar Agora</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Data-Driven Testing (CSV / JSON) Modal -->
+  <div id="datadriven-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="dd-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <div>
+          <h2 id="dd-modal-title">Teste Orientado a Dados (CSV / JSON)</h2>
+          <p class="muted-text">Execute a requisição atual várias vezes variando <code>{{coluna}}</code> a cada linha da massa de dados.</p>
+        </div>
+        <button type="button" id="btn-close-dd-modal" class="btn-ghost" title="Fechar">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field-row" style="align-items:center;justify-content:space-between;">
+          <span id="dd-preview-badge" class="badge neutral">0 linha(s)</span>
+          <div>
+            <input id="dd-file-input" type="file" accept=".csv,.json,.txt" class="hidden" />
+            <button type="button" id="btn-dd-load-file" class="btn-soft sm">Carregar CSV / JSON...</button>
+          </div>
+        </div>
+        <textarea id="dd-raw-input" class="code-editor" rows="6" spellcheck="false" placeholder="id,title&#10;1,Primeiro teste&#10;2,Segundo teste&#10;3,Terceiro teste"></textarea>
+        <div id="dd-results-list" class="runner-list hidden"></div>
+        <div class="modal-actions">
+          <button type="button" id="btn-cancel-dd-modal" class="btn-soft">Fechar</button>
+          <button type="button" id="btn-run-datadriven" class="btn-primary">Executar Massa de Dados</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Collection Runner Results Modal -->
+  <div id="runner-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="runner-modal-title">
+    <div class="modal-card modal-lg">
+      <div class="modal-head">
+        <div>
+          <h2 id="runner-modal-title">Executor de Coleção</h2>
+          <p id="runner-modal-sub" class="muted-text">Executando requisições em sequência...</p>
+        </div>
+        <button type="button" id="btn-close-runner-modal" class="btn-ghost" title="Fechar">×</button>
+      </div>
+      <div id="runner-summary-pills" class="resp-badges"></div>
+      <div id="runner-results-list" class="runner-list"></div>
+      <div class="modal-actions">
+        <button type="button" id="btn-done-runner-modal" class="btn-primary">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Confirmation Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <h2 id="confirm-modal-title">Confirmar exclusão</h2>
+          <p id="confirm-modal-message" class="muted-text"></p>
+        </div>
+        <button type="button" id="btn-close-confirm-modal" class="btn-ghost" title="Fechar">×</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="btn-cancel-confirm-modal" class="btn-soft">Cancelar</button>
+        <button type="button" id="btn-accept-confirm-modal" class="btn-danger">Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Variable Hover Popover -->
+  <div id="var-tooltip" class="var-tooltip hidden" role="tooltip"></div>
+
+  <!-- Didactic Field Help Tooltip -->
+  <div id="help-tooltip" class="help-tooltip hidden" role="tooltip"></div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

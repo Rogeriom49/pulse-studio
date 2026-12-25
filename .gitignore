@@ -1,0 +1,13 @@
+# Rust / Cargo / Tauri build artifacts
+/src-tauri/target/
+/src-tauri/gen/schemas/
+
+# Generated standalone binaries & local exports
+/dist/
+*.pdf
+
+# Node / IDE / OS
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
